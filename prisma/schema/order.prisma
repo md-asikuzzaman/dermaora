@@ -1,0 +1,100 @@
+model Order {
+  id              String          @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber     String          @unique @default(cuid())
+  shippingAddress ShippingAddress
+  items           OrderItem[]
+  subtotal        Float
+  deliveryFee     Float           @default(0)
+  discount        Float           @default(0)
+  total           Float
+
+  // User relation (optional for guest checkout)
+  userId String? @db.ObjectId
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  // Currency
+  currency String @default("BDT")
+
+  // Payment information
+  paymentMethod PaymentMethod @default(COD)
+  paymentStatus PaymentStatus @default(UNPAID)
+
+  // Stripe references
+  stripeSessionId       String?
+  stripePaymentIntentId String?
+
+  paidAt DateTime?
+
+  // Order management
+  status OrderStatus @default(PENDING)
+
+  // Cancellation information
+  cancellationStatus      CancellationStatus @default(NONE)
+  cancellationReason      String?
+  cancellationRequestedAt DateTime?
+  cancellationReviewedAt  DateTime?
+
+  adminNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([shippingAddress.phone])
+  @@index([createdAt])
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentMethod {
+  COD
+  STRIPE
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+type ShippingAddress {
+  fullName   String
+  phone      String
+  email      String?
+  address    String
+  city       String
+  district   String
+  postalCode String?
+  note       String?
+}
+
+type OrderItem {
+  productId String
+  name      String
+  slug      String
+  sku       String
+  thumbnail String?
+
+  price     Float
+  salePrice Float?
+  quantity  Int
+  subtotal  Float
+}
+
+enum CancellationStatus {
+  NONE
+  REQUESTED
+  APPROVED
+  REJECTED
+}

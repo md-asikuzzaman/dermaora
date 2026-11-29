@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import AccountSidebar from "./_components/AccountSidebar";
 import AccountBottomNav from "./_components/AccountBottomNav";
 import Container from "@/components/Container";
@@ -24,14 +24,18 @@ export default async function UserLayout({ children }: Props) {
 
         {/* Account Layout */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-          <AccountSidebar />
+          <Suspense fallback={<p>Loading...</p>}>
+            <AccountSidebar />
+          </Suspense>
 
           <section className="min-w-0">{children}</section>
         </div>
       </Container>
 
       {/* Mobile Bottom Navigation */}
-      <AccountBottomNav />
+      <Suspense fallback={<p>Loading...</p>}>
+        <AccountBottomNav />
+      </Suspense>
     </main>
   );
 }

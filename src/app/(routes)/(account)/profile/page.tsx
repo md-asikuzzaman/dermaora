@@ -37,11 +37,8 @@ export default function ProfilePage() {
   const { data: session } = useSession();
 
   const userId = session?.user?.id;
-
   const { data: account, isLoading, isError, error } = useAccount(userId);
-
   const updateMutation = useUpdateAccount();
-
   const user = account?.user;
 
   const {

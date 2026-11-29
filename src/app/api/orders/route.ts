@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createOrderSchema } from "@/schema/order.schema";
 import { NextRequest, NextResponse } from "next/server";
@@ -19,7 +20,11 @@ class OrderError extends Error {
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Parse request body
+    // 1. Get logged-in user (Guest checkout supported)
+    const session = await auth();
+    const userId = session?.user?.id ?? null;
+
+    // 2. Parse request body
     let body;
 
     try {
@@ -34,7 +39,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. Validate request
+    // 3. Validate request
     const validation = createOrderSchema.safeParse(body);
 
     if (!validation.success) {
@@ -50,7 +55,7 @@ export async function POST(request: NextRequest) {
 
     const { items, shippingAddress, paymentMethod } = validation.data;
 
-    // 3. Merge duplicate product IDs
+    // 4. Merge duplicate product IDs
     const quantityMap = new Map<string, number>();
 
     for (const item of items) {
@@ -64,7 +69,7 @@ export async function POST(request: NextRequest) {
       quantity,
     }));
 
-    // 4. Create order and update stock atomically
+    // 5. Create order and update stock atomically
     const order = await prisma.$transaction(async (tx) => {
       // Fetch actual products from database
       const products = await tx.product.findMany({
@@ -95,7 +100,7 @@ export async function POST(request: NextRequest) {
         products.map((product) => [product.id, product]),
       );
 
-      // 5. Validate stock and calculate order items
+      // 6. Validate stock and calculate order items
       let subtotal = 0;
 
       const orderItems = requestedItems.map((item) => {
@@ -135,10 +140,10 @@ export async function POST(request: NextRequest) {
         };
       });
 
-      // 6. Calculate final amount
+      // 7. Calculate final amount
       const total = Math.max(0, subtotal + DELIVERY_FEE - DISCOUNT);
 
-      // 7. Deduct stock with conditional updates
+      // 8. Deduct stock with conditional updates
       // Prevent overselling when concurrent orders happen.
       for (const item of requestedItems) {
         const stockUpdate = await tx.product.updateMany({
@@ -161,9 +166,11 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // 8. Create order
+      // 9. Create order
       const newOrder = await tx.order.create({
         data: {
+          userId,
+
           shippingAddress: {
             ...shippingAddress,
             email: shippingAddress.email || undefined,
@@ -185,7 +192,7 @@ export async function POST(request: NextRequest) {
       return newOrder;
     });
 
-    // 9. Success response
+    // 10. Success response
     return NextResponse.json(
       {
         success: true,
@@ -226,6 +233,110 @@ export async function POST(request: NextRequest) {
       {
         success: false,
         message: "Failed to create order",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    // 1. Authentication
+    const session = await auth();
+
+    const userId = session?.user?.id;
+
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Unauthorized. Please login first.",
+        },
+        { status: 401 },
+      );
+    }
+
+    // 2. Query parameters
+    const { searchParams } = request.nextUrl;
+
+    const page = Math.max(1, Number(searchParams.get("page")) || 1);
+
+    const limit = Math.min(
+      50,
+      Math.max(1, Number(searchParams.get("limit")) || 10),
+    );
+
+    // 3. Fetch user's orders
+    const [orders, totalOrders] = await Promise.all([
+      prisma.order.findMany({
+        where: {
+          userId,
+        },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+
+          items: true,
+
+          subtotal: true,
+          deliveryFee: true,
+          discount: true,
+          total: true,
+          currency: true,
+
+          paymentMethod: true,
+          paymentStatus: true,
+
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+
+      prisma.order.count({
+        where: {
+          userId,
+        },
+      }),
+    ]);
+
+    // 4. Pagination
+    const totalPages = Math.ceil(totalOrders / limit);
+
+    // 5. Success response
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Your orders fetched successfully",
+        data: orders,
+        meta: {
+          currentPage: page,
+          limit,
+          totalOrders,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
+        },
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
+  } catch (error) {
+    console.error("Get my orders error:", error);
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to fetch your orders",
       },
       { status: 500 },
     );

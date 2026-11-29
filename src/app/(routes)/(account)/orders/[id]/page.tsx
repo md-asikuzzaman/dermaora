@@ -1,20 +1,20 @@
-import React from "react";
+import { Suspense } from "react";
+import OrderDetails from "./_components/OrderDetails";
 
 interface Props {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
 }
 
-export default async function OrderDetailsPage({ params }: Props) {
+export default function OrderDetailsPage({ params }: Props) {
+  return (
+    <Suspense fallback="Loading...">
+      <OrderDetailsRenderer params={params} />
+    </Suspense>
+  );
+}
+
+export const OrderDetailsRenderer = async ({ params }: Props) => {
   const { id } = await params;
 
-  console.log({ id });
-
-  return <div>OrderDetailsPage</div>;
-}
-
-
-
-
-
+  return <OrderDetails orderId={id} />;
+};

@@ -1,6 +1,7 @@
-import { getBaseUrl, handleResponse } from "./api-utils";
 import type { CreateOrderInput } from "@/schema/order.schema";
+import { OrderDetails } from "@/types/order.types";
 import type { Order } from "@prisma/client";
+import { getBaseUrl, handleResponse } from "./api-utils";
 
 export interface CreatedOrder {
   id: string;
@@ -42,4 +43,13 @@ export async function getMyOrders(): Promise<ApiResponse<Order[]>> {
   }
 
   return result;
+}
+
+export async function getOrderById(orderId: string): Promise<OrderDetails> {
+  const response = await fetch(`${getBaseUrl()}/api/orders/${orderId}`, {
+    cache: "no-store",
+    credentials: "include",
+  });
+
+  return handleResponse<OrderDetails>(response);
 }

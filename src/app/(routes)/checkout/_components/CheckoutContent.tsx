@@ -1,8 +1,9 @@
 "use client";
 
+import AnimatedHeader from "@/components/AnimatedHeader";
 import { useCartStore } from "@/stores/cart.store";
-import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import CheckoutForm from "./CheckoutForm";
 
 const CheckoutContent = () => {
@@ -43,7 +44,15 @@ const CheckoutContent = () => {
     );
   }
 
-  return <CheckoutForm />;
+  return (
+    <>
+      <AnimatedHeader
+        title="Secure Checkout"
+        description="Complete your order with your shipping information and preferred payment method."
+      />
+      <CheckoutForm />
+    </>
+  );
 };
 
 export default CheckoutContent;

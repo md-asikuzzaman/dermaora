@@ -15,10 +15,11 @@ model User {
 
     accounts Account[]
     sessions Session[]
+    reviews  Review[]
+    orders   Order[]
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
-    reviews   Review[]
 }
 
 model Account {

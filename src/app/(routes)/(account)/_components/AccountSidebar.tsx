@@ -20,9 +20,8 @@ import { useAccount } from "@/hooks/useAccount";
 
 const navigation = [
   { label: "My Profile", href: "/profile", icon: UserRound },
-  { label: "My Orders", href: "/order", icon: Package },
-  { label: "My Wishlist", href: "/wishlists", icon: Heart },
-  { label: "My Addresses", href: "/addresses", icon: MapPin },
+  { label: "My Orders", href: "/orders", icon: Package },
+  { label: "My Wishlist", href: "/wishlist", icon: Heart },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 

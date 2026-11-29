@@ -154,7 +154,7 @@ export default function OrdersPage() {
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold">#{order.orderNumber}</h3>
+                        <h3 className="font-semibold uppercase">#{order.orderNumber}</h3>
 
                         <Badge
                           variant={statusVariants[order.status] ?? "secondary"}

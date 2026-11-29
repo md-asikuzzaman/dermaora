@@ -76,7 +76,12 @@ const OrderDetails = ({ orderId }: Props) => {
               ? error.message
               : "Order not found or something went wrong."}
           </p>
-          <Button variant="outline" size="sm" render={<Link href="/orders" />}>
+          <Button
+            variant="outline"
+            size="sm"
+            nativeButton={false}
+            render={<Link href="/orders" />}
+          >
             <ArrowLeft className="mr-2 size-4" />
             Back to Orders
           </Button>
@@ -96,6 +101,7 @@ const OrderDetails = ({ orderId }: Props) => {
             variant="ghost"
             size="sm"
             className="-ml-3 h-8 text-muted-foreground"
+            nativeButton={false}
             render={<Link href="/orders" />}
           >
             <ArrowLeft className="mr-1.5 size-4" />

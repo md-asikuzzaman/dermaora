@@ -1,16 +1,9 @@
 "use client";
 
+import { Heart, LogOut, Package, Settings, UserRound } from "lucide-react";
+import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  UserRound,
-  Package,
-  Heart,
-  MapPin,
-  Settings,
-  LogOut,
-} from "lucide-react";
-import { signOut, useSession } from "next-auth/react";
 
 import { cn } from "@/lib/utils";
 
@@ -87,7 +80,9 @@ export default function AccountSidebar() {
         {navigation.map((item) => {
           const Icon = item.icon;
 
-          const isActive = pathname === item.href;
+          const isActive =
+            pathname === item.href ||
+            (item.href === "/orders" && pathname.startsWith("/orders/"));
 
           return (
             <Link

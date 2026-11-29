@@ -313,16 +313,14 @@ export async function GET(request: NextRequest) {
       {
         success: true,
         message: "Your orders fetched successfully",
-        data: {
-          orders,
-          pagination: {
-            currentPage: page,
-            limit,
-            totalOrders,
-            totalPages,
-            hasNextPage: page < totalPages,
-            hasPreviousPage: page > 1,
-          },
+        data: orders,
+        meta: {
+          currentPage: page,
+          limit,
+          totalOrders,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPreviousPage: page > 1,
         },
       },
       {

@@ -1,0 +1,45 @@
+model Product {
+    id               String  @id @default(auto()) @map("_id") @db.ObjectId
+    name             String
+    slug             String  @unique
+    description      String?
+    shortDescription String?
+
+    sku       String @unique
+    price     Float
+    salePrice Float?
+    stock     Int    @default(0)
+
+    images    String[] @default([])
+    thumbnail String?
+
+    // Product Details
+    ingredients String?
+    howToUse    String?
+    benefits    String[] @default([])
+    volume      String?
+    skinType    String[] @default([])
+    keyFeatures String[] @default([])
+
+    // Product Status
+    isFeatured Boolean @default(false)
+    isActive   Boolean @default(true)
+
+    brandId String @db.ObjectId
+    brand   Brand  @relation(fields: [brandId], references: [id])
+
+    categoryId String   @db.ObjectId
+    category   Category @relation(fields: [categoryId], references: [id])
+
+    reviews Review[]
+    rating  Float?   @default(0)
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([brandId])
+    @@index([categoryId])
+    @@index([isActive, isFeatured])
+    @@index([price])
+}
+

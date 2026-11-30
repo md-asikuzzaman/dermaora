@@ -1,12 +1,13 @@
+import { HomePageSkeleton } from "@/components/skeletons/HomePageSkeleton";
+import { getPublishedPageBySlug } from "@/services/page.service";
 import { Render } from "@puckeditor/core";
 import { notFound } from "next/navigation";
-import { config } from "../../../config.puck";
-import { getPublishedPageBySlug } from "@/services/page.service";
 import { Suspense } from "react";
+import { config } from "../../../config.puck";
 
 export default async function HomePage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<HomePageSkeleton />}>
       <HomePageRenderer />
     </Suspense>
   );

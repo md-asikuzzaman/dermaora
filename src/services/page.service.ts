@@ -4,7 +4,7 @@ import { Page, PageResponse } from "@/types/puck.type";
 export async function getPublishedPageBySlug(
   slug: string,
 ): Promise<Page | null> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("URL is not configured");
@@ -35,7 +35,7 @@ export async function getPublishedPageBySlug(
 
 /** Get all pages */
 export async function getPages(): Promise<Page[]> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("URL is not configured");
@@ -60,7 +60,7 @@ export async function getPages(): Promise<Page[]> {
 
 /** Create a new page */
 export async function createPage(page: Partial<Page>): Promise<Page> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("APP_URL is not configured");
@@ -92,7 +92,7 @@ export async function updatePage(
   pageId: string,
   page: Partial<Page>,
 ): Promise<Page> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("APP_URL is not configured");
@@ -121,7 +121,7 @@ export async function updatePage(
 
 /** Delete a page */
 export async function deletePage(pageId: string): Promise<void> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("APP_URL is not configured");

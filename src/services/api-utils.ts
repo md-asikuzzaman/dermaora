@@ -1,5 +1,5 @@
 export const getBaseUrl = () => {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!baseUrl) {
     throw new Error("URL is not configured");

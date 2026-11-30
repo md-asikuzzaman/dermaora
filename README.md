@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ✨ Dermaora - Skincare & Beauty
 
-## Getting Started
+A modern, full-stack skincare and beauty e-commerce platform built with Next.js, featuring a customizable page builder, dynamic product discovery, and a comprehensive admin dashboard.
 
-First, run the development server:
+**Live Demo:** [Dermaora](https://dermaora.vercel.app/)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Overview
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Dermaora provides a modern online shopping experience for skincare and beauty products, featuring dynamic product listings, advanced filtering, user authentication, and seamless order management. It also includes a Puck-powered visual page builder that allows administrators to create and manage dynamic website pages.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Visual Page Builder** — Integrated Puck page builder for creating and managing dynamic website pages.
+- **Product Discovery** — Dynamic product listings with search, category, brand, price, and rating filters.
+- **Shopping Experience** — Interactive shopping cart and wishlist with persistent client-side state management.
+- **Admin Dashboard** — Dedicated dashboard for managing products, categories, brands, orders, and website content.
+- **Authentication & Authorization** — Secure user authentication with role-based access control (Admin and User).
+- **Order Management** — Complete order workflow with checkout, order tracking, and cancellation functionality.
+- **Responsive UI** — Mobile-first design with reusable components and modern UI patterns.
+- **Performance & SEO** — Next.js App Router with server-side rendering (SSR), incremental static regeneration (ISR), and optimized data fetching.
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| UI & Styling | Tailwind CSS, shadcn/ui, Framer Motion |
+| Page Builder | Puck |
+| State Management | Zustand, TanStack Query |
+| Backend & ORM | Next.js API Routes, Prisma |
+| Database | MongoDB |
+| Authentication | NextAuth.js |
+| Image Management | Cloudinary |
+| Deployment | Vercel |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Demo Access
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**🔑 Login Page:** [Dermaora Login](https://dermaora.vercel.app/signin)
 
-## Deploy on Vercel
+**🔑 Admin Dashboard:** [Access Dashboard](https://dermaora.vercel.app/admin)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@gmail.com` | `admin1234` |
+| User | `user@gmail.com` | `user1234` |

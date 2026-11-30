@@ -7,18 +7,13 @@ import { motion } from "motion/react";
 import { Autoplay, Navigation } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import ProductCard from "../ProductCard";
-import { Product } from "@prisma/client";
+import { Product } from "@/types/product.prisma";
 
 interface Props {
   data: Product[];
 }
 
 export default function ProductShowSlider({ data }: Props) {
-  //   const sessionContext = useOptionalSession();
-  //   const user = sessionContext?.session;
-  //   const { guestId } = useGuestUserId();
-  //   const userId = user?.id ? user?.id : guestId;
-
   return (
     <div className="relative w-full">
       <Swiper

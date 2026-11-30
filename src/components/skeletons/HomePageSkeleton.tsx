@@ -54,7 +54,7 @@ export function HomePageSkeleton() {
   return (
     <div className="min-h-screen bg-[#FAF6F0] py-6">
       <div className="mx-auto container space-y-9 px-4 sm:px-6 lg:px-8">
-        {/* 1. Hero Carousel & 4 Promo Cards */}
+        {/* Hero Carousel & 4 Promo Cards */}
         <section className="space-y-4">
           <div className="relative">
             <Skeleton className="h-55 w-full rounded-2xl bg-neutral-200/80 sm:h-75 md:h-75" />
@@ -70,12 +70,12 @@ export function HomePageSkeleton() {
           </div>
         </section>
 
-        {/* 2. Full-Width Slim Promotional Banner */}
+        {/* Full-Width Slim Promotional Banner */}
         <section>
           <Skeleton className="h-20 w-full rounded-xl bg-neutral-200/80 sm:h-24" />
         </section>
 
-        {/* 3. Popular Brands Section */}
+        {/* Popular Brands Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <Skeleton className="h-6 w-36 bg-neutral-200/90" />
@@ -102,7 +102,7 @@ export function HomePageSkeleton() {
           </div>
         </section>
 
-        {/* 4. Top Rated Products Section */}
+        {/* Top Rated Products Section */}
         <ProductGridSectionSkeleton titleWidth="w-28" />
 
         {/* 5. Dual Mid-Page Promotional Banners */}
@@ -111,10 +111,10 @@ export function HomePageSkeleton() {
           <Skeleton className="h-36 w-full rounded-2xl bg-neutral-200/80 sm:h-44" />
         </section>
 
-        {/* 6. Best Seller Products Section */}
+        {/* Best Seller Products Section */}
         <ProductGridSectionSkeleton titleWidth="w-28" />
 
-        {/* 7. Top Categories Section */}
+        {/* Top Categories Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
             <Skeleton className="h-6 w-36 bg-neutral-200/90" />

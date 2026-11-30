@@ -1,21 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
-
 import { PLACEHOLDER_IMAGE } from "@/lib/utils";
-import { Product } from "@prisma/client";
+import { Product } from "@/types/product.prisma";
 import SafeImage from "./SafeImage";
 
-export default function ProductCard({
-  name,
-  slug,
-  price,
-  salePrice,
-  stock,
-  thumbnail,
-  categoryId,
-}: Product) {
-  //   const { name, slug, price, salePrice, stock, thumbnail, category } = product;
+export default function ProductCard(product: Product) {
+  const { name, slug, price, salePrice, stock, thumbnail, brand, category } =
+    product;
 
   const hasDiscount = salePrice !== null && salePrice > 0 && salePrice < price;
 
@@ -24,72 +14,83 @@ export default function ProductCard({
     : 0;
 
   const displayPrice = hasDiscount ? salePrice : price;
+  const inStock = stock > 0;
 
   return (
-    <article className="group overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-md">
-      <Link href={`/products/${slug}`} className="block">
-        <div className="relative aspect-square overflow-hidden bg-muted">
-          <SafeImage
-            src={thumbnail || PLACEHOLDER_IMAGE}
-            alt={name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-sm">
+      {/* Image Container */}
+      <Link
+        href={`/products/${slug}`}
+        className="relative block aspect-square overflow-hidden bg-muted/50"
+      >
+        <SafeImage
+          src={thumbnail || PLACEHOLDER_IMAGE}
+          alt={name}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+        />
 
-          {hasDiscount && (
-            <span className="absolute left-3 top-3 rounded-md bg-destructive px-2 py-1 text-xs font-semibold text-destructive-foreground">
-              -{discountPercentage}%
+        {hasDiscount && (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-rose-400 px-2 py-0.5 text-[11px] font-semibold tracking-tight text-destructive-foreground shadow-xs">
+            {discountPercentage}% OFF
+          </span>
+        )}
+
+        {!inStock && (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/65 backdrop-blur-[2px]">
+            <span className="rounded-full border border-border bg-background/95 px-2.5 py-1 text-xs font-medium text-muted-foreground shadow-xs">
+              Out of Stock
             </span>
-          )}
-
-          {stock <= 0 && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/60">
-              <span className="rounded-md bg-background px-3 py-1.5 text-sm font-medium text-foreground">
-                Out of Stock
-              </span>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </Link>
 
-      <div className="space-y-2 p-3 sm:p-4">
-        <p className="text-xs text-muted-foreground">{categoryId}</p>
-
-        <Link href={`/products/${slug}`}>
-          <h3 className="line-clamp-2 min-h-10 text-sm font-medium text-foreground transition-colors group-hover:text-primary">
-            {name}
-          </h3>
-        </Link>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-semibold text-foreground">
-            ৳{displayPrice.toLocaleString("en-BD")}
-          </span>
-
-          {hasDiscount && (
-            <span className="text-sm text-muted-foreground line-through">
-              ৳{price.toLocaleString("en-BD")}
+      {/* Content */}
+      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3">
+        <div className="space-y-1">
+          {/* Combined Brand & Category Meta */}
+          <div className="flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+            <span className="truncate font-medium text-foreground/75">
+              {brand.name}
             </span>
-          )}
+            <span aria-hidden="true">•</span>
+            <span className="truncate">{category.name}</span>
+          </div>
+
+          {/* Product Title */}
+          <Link href={`/products/${slug}`} className="block">
+            <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+              {name}
+            </h3>
+          </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-2">
+        {/* Footer: Price & Stock Status */}
+        <div className="flex items-baseline justify-between gap-2 pt-1">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-sm font-bold text-foreground sm:text-base">
+              ৳{displayPrice.toLocaleString("en-BD")}
+            </span>
+            {hasDiscount && (
+              <span className="text-xs text-muted-foreground line-through">
+                ৳{price.toLocaleString("en-BD")}
+              </span>
+            )}
+          </div>
+
           <span
-            className={`text-xs font-medium ${
-              stock > 0 ? "text-green-600" : "text-destructive"
+            className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-medium ${
+              inStock ? "text-emerald-600" : "text-destructive"
             }`}
           >
-            {stock > 0 ? "In Stock" : "Unavailable"}
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                inStock ? "bg-emerald-500" : "bg-destructive"
+              }`}
+            />
+            {inStock ? "In stock" : "Sold out"}
           </span>
-
-          <Link
-            href={`/products/${slug}`}
-            aria-label={`View ${name}`}
-            className="inline-flex size-9 items-center justify-center rounded-md bg-primary text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <ShoppingBag size={17} />
-          </Link>
         </div>
       </div>
     </article>

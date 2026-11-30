@@ -1,4 +1,4 @@
-import type { Product } from "@prisma/client";
+import { Product } from "@/types/product.prisma";
 import axios from "axios";
 
 export const fetchBestSellers = async (): Promise<Product[]> => {

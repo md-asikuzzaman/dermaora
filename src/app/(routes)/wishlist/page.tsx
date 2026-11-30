@@ -5,6 +5,7 @@ import { ArrowLeft, Heart, ShoppingBag } from "lucide-react";
 
 import Container from "@/components/Container";
 import WishlistCard from "@/components/cards/WishlistCard";
+import { WishlistSkeleton } from "@/components/skeletons/WishlistSkeleton";
 import { useWishlistStore } from "@/stores/wishlist.store";
 
 const WishlistsPage = () => {
@@ -13,21 +14,7 @@ const WishlistsPage = () => {
   const clearWishlist = useWishlistStore((state) => state.clearWishlist);
 
   if (!hasHydrated) {
-    return (
-      <main className="min-h-[60vh]">
-        <Container className="py-16">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="animate-pulse">
-                <div className="aspect-square rounded-xl bg-muted" />
-                <div className="mt-3 h-4 w-3/4 rounded bg-muted" />
-                <div className="mt-2 h-4 w-1/2 rounded bg-muted" />
-              </div>
-            ))}
-          </div>
-        </Container>
-      </main>
-    );
+    return <WishlistSkeleton />;
   }
 
   return (
@@ -67,7 +54,7 @@ const WishlistsPage = () => {
           </div>
         ) : (
           /* Empty State */
-          <div className="flex min-h-[350px] flex-col items-center justify-center text-center">
+          <div className="flex min-h-86.5 flex-col items-center justify-center text-center">
             <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <Heart size={28} className="text-muted-foreground" />
             </div>

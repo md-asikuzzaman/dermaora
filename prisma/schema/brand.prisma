@@ -4,7 +4,7 @@ model Brand {
   slug        String  @unique
   description String?
   logo        String?
-  website     String?
+  thumbnail   String?
 
   isFeatured Boolean @default(false)
   isActive   Boolean @default(true)

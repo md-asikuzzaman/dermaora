@@ -1,6 +1,13 @@
 "use client";
 
-import { Heart, LogOut, Package, Settings, UserRound } from "lucide-react";
+import {
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  Package,
+  Settings,
+  UserRound,
+} from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,16 +22,28 @@ const navigation = [
   { label: "My Profile", href: "/profile", icon: UserRound },
   { label: "My Orders", href: "/orders", icon: Package },
   { label: "My Wishlist", href: "/wishlist", icon: Heart },
-  { label: "Settings", href: "/settings", icon: Settings },
+  // { label: "Settings", href: "/settings", icon: Settings },
 ];
+
+const adminNavigation = {
+  label: "Dashboard",
+  href: "/admin",
+  icon: LayoutDashboard,
+};
 
 export default function AccountSidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
+
   const userId = session?.user?.id;
+  const isAdmin = session?.user?.role === "ADMIN";
 
   const { data: account, isLoading, isError } = useAccount(userId);
   const user = account?.user;
+
+  const userNavigation = isAdmin
+    ? [...navigation, adminNavigation]
+    : navigation;
 
   const initials =
     user?.name?.trim().charAt(0).toUpperCase() ||
@@ -77,12 +96,13 @@ export default function AccountSidebar() {
 
       {/* Navigation */}
       <nav className="space-y-1">
-        {navigation.map((item) => {
+        {userNavigation.map((item) => {
           const Icon = item.icon;
 
           const isActive =
             pathname === item.href ||
-            (item.href === "/orders" && pathname.startsWith("/orders/"));
+            (item.href === "/orders" && pathname.startsWith("/orders/")) ||
+            (item.href === "/admin" && pathname.startsWith("/admin"));
 
           return (
             <Link

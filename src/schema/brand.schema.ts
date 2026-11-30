@@ -19,7 +19,7 @@ const brandBaseSchema = z.object({
 
   logo: z.string().trim().nullable().optional(),
 
-  website: z.string().trim().nullable().optional(),
+  thumbnail: z.string().trim().nullable().optional(),
 
   isFeatured: z.boolean().default(false),
   isActive: z.boolean().default(true),

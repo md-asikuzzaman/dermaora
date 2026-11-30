@@ -69,6 +69,7 @@ export function BrandActions({ brand }: BrandActionsProps) {
       name: brand.name,
       slug: brand.slug,
       logo: brand.logo ?? "",
+      thumbnail: brand.thumbnail ?? "",
       isActive: brand.isActive,
       isFeatured: brand.isFeatured,
       description: brand.description ?? "",
@@ -153,6 +154,7 @@ export function BrandActions({ brand }: BrandActionsProps) {
         name: brand.name,
         slug: brand.slug,
         logo: brand.logo ?? "",
+        thumbnail: brand.thumbnail ?? "",
         isActive: brand.isActive,
         isFeatured: brand.isFeatured,
         description: brand.description ?? "",
@@ -241,6 +243,21 @@ export function BrandActions({ brand }: BrandActionsProps) {
                   </p>
                 )}
               </div>
+
+              {/* Brand Thumbnail */}
+              <Controller
+                control={control}
+                name="thumbnail"
+                render={({ field }) => (
+                  <GalleryImageField
+                    label="Brand Thumbnail"
+                    mode="single"
+                    value={field.value || null}
+                    onChange={(value) => field.onChange(value ?? "")}
+                    isEdit
+                  />
+                )}
+              />
 
               {/* Brand Logo */}
               <Controller

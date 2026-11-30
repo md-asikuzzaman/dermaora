@@ -4,6 +4,7 @@ import { ShoppingBag } from "lucide-react";
 
 import { PLACEHOLDER_IMAGE } from "@/lib/utils";
 import { Product } from "@prisma/client";
+import SafeImage from "./SafeImage";
 
 export default function ProductCard({
   name,
@@ -28,7 +29,7 @@ export default function ProductCard({
     <article className="group overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-md">
       <Link href={`/products/${slug}`} className="block">
         <div className="relative aspect-square overflow-hidden bg-muted">
-          <Image
+          <SafeImage
             src={thumbnail || PLACEHOLDER_IMAGE}
             alt={name}
             fill

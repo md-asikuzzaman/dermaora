@@ -11,13 +11,6 @@ interface WishlistCardProps {
   item: WishlistItem;
 }
 
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("en-BD", {
-    style: "currency",
-    currency: "BDT",
-    maximumFractionDigits: 0,
-  }).format(price);
-
 const WishlistCard = ({ item }: WishlistCardProps) => {
   const removeItem = useWishlistStore((state) => state.removeItem);
 
@@ -33,12 +26,12 @@ const WishlistCard = ({ item }: WishlistCardProps) => {
     : 0;
 
   return (
-    <article className="group relative overflow-hidden rounded-xl border border-border/70 bg-card transition-all duration-300 hover:border-primary/30 hover:shadow-md">
-      {/* Product Image */}
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-sm">
+      {/* Image Container */}
       <Link
         href={`/products/${item.slug}`}
         aria-label={`View ${item.name}`}
-        className="relative block aspect-[4/4.2] overflow-hidden bg-muted/40"
+        className="relative block aspect-square overflow-hidden bg-muted/50"
       >
         {item.thumbnail ? (
           <Image
@@ -46,60 +39,58 @@ const WishlistCard = ({ item }: WishlistCardProps) => {
             alt={item.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <Heart size={42} className="text-muted-foreground/30" />
+            <Heart size={36} className="text-muted-foreground/30" />
           </div>
         )}
 
         {discount > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-            {discount}% OFF
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold tracking-tight text-destructive-foreground shadow-xs">
+            -{discount}%
           </span>
         )}
       </Link>
 
-      {/* Remove Wishlist */}
+      {/* Remove Wishlist Button */}
       <button
         type="button"
         onClick={() => removeItem(item.id)}
         aria-label={`Remove ${item.name} from wishlist`}
-        className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur transition-colors hover:bg-destructive hover:text-white"
+        className="absolute right-2.5 top-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border/60 bg-background/90 text-muted-foreground shadow-xs backdrop-blur-xs transition-colors hover:border-destructive hover:bg-destructive hover:text-destructive-foreground"
       >
-        <Trash2 size={16} />
+        <Trash2 size={14} />
       </button>
 
-      {/* Product Information */}
-      <div className="space-y-2 p-3 sm:p-4">
-        <Link
-          href={`/products/${item.slug}`}
-          className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-foreground transition-colors hover:text-primary sm:text-base"
-        >
-          {item.name}
+      {/* Content */}
+      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3">
+        {/* Product Title */}
+        <Link href={`/products/${item.slug}`} className="block">
+          <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+            {item.name}
+          </h3>
         </Link>
 
-        {/* Rating */}
-        {item.rating !== null && (
-          <div className="flex items-center gap-1.5">
-            <Star size={14} className="fill-amber-400 text-amber-400" />
-            <span className="text-xs font-medium text-foreground">
-              {item.rating.toFixed(1)}
+        {/* Footer: Price & Rating */}
+        <div className="flex items-baseline justify-between gap-2 pt-1">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-sm font-bold text-foreground sm:text-base">
+              ৳{currentPrice.toLocaleString("en-BD")}
             </span>
+            {hasDiscount && (
+              <span className="text-xs text-muted-foreground line-through">
+                ৳{item.price.toLocaleString("en-BD")}
+              </span>
+            )}
           </div>
-        )}
 
-        {/* Price */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-base font-bold text-foreground sm:text-lg">
-            {formatPrice(currentPrice)}
-          </span>
-
-          {hasDiscount && (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatPrice(item.price)}
-            </span>
+          {item.rating !== null && (
+            <div className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-foreground">
+              <Star size={12} className="fill-amber-400 text-amber-400" />
+              <span>{item.rating.toFixed(1)}</span>
+            </div>
           )}
         </div>
       </div>

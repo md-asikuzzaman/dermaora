@@ -5,13 +5,13 @@ import Body from "../Body";
 import Heading from "../Heading";
 import SafeImage from "../SafeImage";
 
-const PopularBrandCard = ({ name, logo, description, slug }: Brand) => {
+const PopularBrandCard = ({ name, thumbnail, description, slug }: Brand) => {
   return (
     <div className="bg-primary group overflow-hidden rounded-[10px]">
       {/* Responsive Optimized Image */}
       <div className="w-full overflow-clip">
         <SafeImage
-          src={logo as string}
+          src={thumbnail as string}
           alt={name}
           width={400}
           height={400}

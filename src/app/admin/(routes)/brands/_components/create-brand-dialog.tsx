@@ -49,7 +49,7 @@ export function CreateBrandDialog() {
       slug: "",
       description: "",
       logo: "",
-      website: "",
+      thumbnail: "",
       isFeatured: false,
       isActive: true,
     },

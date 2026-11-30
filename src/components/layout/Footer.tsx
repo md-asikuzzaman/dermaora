@@ -24,7 +24,7 @@ const FOOTER_LINKS = [
     links: [
       { label: "Shop All", href: "/products" },
       { label: "Categories", href: "/categories" },
-      { label: "Popular Brands", href: "/brands" },
+      { label: "Brands", href: "/brands" },
       { label: "New Arrivals", href: "/products?sort=newest" },
       { label: "Best Sellers", href: "/products?sort=popular" },
     ],

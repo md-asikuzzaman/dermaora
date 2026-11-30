@@ -3,8 +3,9 @@ import {
   UpdateProductInput,
 } from "@/schema/product.schema";
 import { ProductDetails } from "@/types/product-details.prisma";
-import type { Product } from "@prisma/client";
+
 import { getBaseUrl, handleResponse } from "./api-utils";
+import { Product } from "@/types/product.prisma";
 
 /** Get all products */
 export interface ProductFilterValues {

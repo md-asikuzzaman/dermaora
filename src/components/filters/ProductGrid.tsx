@@ -1,6 +1,6 @@
 import { PackageSearch } from "lucide-react";
 import ProductCard from "../ProductCard";
-import { Product } from "@prisma/client";
+import { Product } from "@/types/product.prisma";
 
 interface ProductGridProps {
   products: Product[];

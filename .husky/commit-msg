@@ -1,6 +1,6 @@
 pnpm exec commitlint --edit "$1"
 
-# commitlint configuration
+# commit examples:
 # ============================================
 # feat: add product filtering
 # fix: resolve cart quantity calculation

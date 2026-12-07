@@ -10,7 +10,8 @@
     "push": "prisma db push --schema=./prisma/schema",
     "std": "prisma studio --schema=./prisma/schema",
     "gen": "prisma generate --schema=./prisma/schema",
-    "postinstall": "prisma generate --schema=./prisma/schema"
+    "postinstall": "prisma generate --schema=./prisma/schema",
+    "prepare": "husky"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -42,6 +43,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/turbopack": "^4",
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20",
@@ -50,9 +53,17 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.4",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,md}": [
+      "prettier --write"
+    ]
   },
   "packageManager": "pnpm@10.33.2"
 }

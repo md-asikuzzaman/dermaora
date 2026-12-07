@@ -1,11 +1,11 @@
 "use client";
 
+import { Heart, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone, Heart } from "lucide-react";
-import { FaFacebook, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaFacebook, FaInstagram, FaTwitter, FaYoutube } from "react-icons/fa";
 
-import SafeImage from "../SafeImage";
 import Container from "../Container";
+import SafeImage from "../SafeImage";
 
 // ---------------------------------------------
 // Footer Data

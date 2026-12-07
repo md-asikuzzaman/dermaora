@@ -52,7 +52,9 @@ export function CreatePageDialog() {
 
       router.refresh();
     } catch (error: unknown) {
-      toast.error("Something went wrong. Please try again.");
+      if (error instanceof Error) {
+        toast.error(error.message);
+      }
     } finally {
       setIsLoading(false);
     }

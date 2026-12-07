@@ -1,9 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
 import { isValidObjectId } from "@/lib/isObjectId";
-import { requireAdmin } from "@/lib/requireAdmin";
+import { prisma } from "@/lib/prisma";
 import { updateCategorySchema } from "@/schema/category.schema";
+import { NextRequest, NextResponse } from "next/server";
 
 type Context = {
   params: Promise<{ id: string }>;

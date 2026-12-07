@@ -1,6 +1,5 @@
 import { isValidObjectId } from "@/lib/isObjectId";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/requireAdmin";
 import { reviewCancellationSchema } from "@/schema/order.schema";
 import { NextRequest, NextResponse } from "next/server";
 

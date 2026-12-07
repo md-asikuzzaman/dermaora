@@ -1,0 +1,4 @@
+
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build

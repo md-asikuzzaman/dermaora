@@ -1,0 +1,16 @@
+pnpm exec commitlint --edit "$1"
+
+# commitlint configuration
+# ============================================
+# feat: add product filtering
+# fix: resolve cart quantity calculation
+# refactor: simplify product service
+# style: improve responsive navbar
+# docs: update project documentation
+# test: add product service tests
+# chore: update project dependencies
+# perf: optimize product loading
+# build: update Next.js configuration
+# ci: configure GitHub Actions workflow
+# revert: remove deprecated product feature
+# feat(api)!: change authentication response format

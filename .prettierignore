@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build & Cache
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Generated Files
+next-env.d.ts
+src/generated/
+
+# Lock Files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Environment Files
+.env
+.env.*
+!.env.example
+
+# Minified Files
+*.min.js
+*.min.css

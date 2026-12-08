@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +28,7 @@ const currency = new Intl.NumberFormat("en-BD", {
 });
 
 export async function CustomerDetails({ id }: { id: string }) {
+  await connection();
   if (!isValidObjectId(id)) notFound();
 
   let customer: AdminCustomerDetails;
@@ -44,6 +46,7 @@ export async function CustomerDetails({ id }: { id: string }) {
           variant="outline"
           size="icon"
           aria-label="Back to customers"
+          nativeButton={false}
           render={<Link href="/admin/customers" />}
         >
           <ArrowLeft className="size-4" />

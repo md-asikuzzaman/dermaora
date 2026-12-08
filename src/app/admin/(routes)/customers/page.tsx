@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ export default function CustomersPage(props: CustomersPageProps) {
 }
 
 async function CustomersRenderer({ searchParams }: CustomersPageProps) {
+  await connection();
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
   const parsedPage = Number(params.page);
@@ -128,6 +130,7 @@ async function CustomersRenderer({ searchParams }: CustomersPageProps) {
                     <Button
                       variant="outline"
                       size="sm"
+                      nativeButton={false}
                       render={<Link href={`/admin/customers/${customer.id}`} />}
                     >
                       View
@@ -150,6 +153,7 @@ async function CustomersRenderer({ searchParams }: CustomersPageProps) {
               variant="outline"
               size="sm"
               disabled={page <= 1}
+              nativeButton={false}
               render={<Link href={pageHref(page - 1)} />}
             >
               Previous
@@ -161,6 +165,7 @@ async function CustomersRenderer({ searchParams }: CustomersPageProps) {
               variant="outline"
               size="sm"
               disabled={page >= totalPages}
+              nativeButton={false}
               render={<Link href={pageHref(page + 1)} />}
             >
               Next

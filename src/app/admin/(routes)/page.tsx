@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import {
   ArrowUpRight,
   Boxes,
@@ -44,6 +45,7 @@ export default function AdminPage() {
 }
 
 async function DashboardRenderer() {
+  await connection();
   const data = await getAdminDashboard();
   const stats = [
     { title: "Customers", value: data.stats.customers, icon: Users },

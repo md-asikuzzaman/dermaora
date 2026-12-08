@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,7 @@ export default function ReviewsPage(props: ReviewsPageProps) {
 }
 
 async function ReviewsRenderer({ searchParams }: ReviewsPageProps) {
+  await connection();
   const params = await searchParams;
   const query = params.q?.trim() ?? "";
   const parsedPage = Number(params.page);
@@ -219,6 +221,7 @@ async function ReviewsRenderer({ searchParams }: ReviewsPageProps) {
               variant="outline"
               size="sm"
               disabled={page <= 1}
+              nativeButton={false}
               render={<Link href={pageHref(page - 1)} />}
             >
               Previous
@@ -230,6 +233,7 @@ async function ReviewsRenderer({ searchParams }: ReviewsPageProps) {
               variant="outline"
               size="sm"
               disabled={page >= totalPages}
+              nativeButton={false}
               render={<Link href={pageHref(page + 1)} />}
             >
               Next

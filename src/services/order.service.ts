@@ -1,6 +1,7 @@
 import type {
   CreateOrderInput,
   ReviewCancellationInput,
+  UpdateOrderPaymentStatusInput,
   UpdateOrderStatusInput,
 } from "@/schema/order.schema";
 import { OrderDetails } from "@/types/order.types";
@@ -64,6 +65,23 @@ export async function updateAdminOrderStatus(
 ): Promise<unknown> {
   const response = await fetch(
     `${getBaseUrl()}/api/orders/${encodeURIComponent(orderId)}/status`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return handleResponse<unknown>(response);
+}
+
+export async function updateAdminOrderPaymentStatus(
+  orderId: string,
+  payload: UpdateOrderPaymentStatusInput,
+): Promise<unknown> {
+  const response = await fetch(
+    `${getBaseUrl()}/api/admin/orders/${encodeURIComponent(orderId)}/payment`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

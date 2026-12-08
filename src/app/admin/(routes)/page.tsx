@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAdminDashboard } from "@/services/admin.service";
+import { PaidSalesChart } from "./_components/paid-sales-chart";
 
 const currency = new Intl.NumberFormat("en-BD", {
   style: "currency",
@@ -57,7 +58,6 @@ async function DashboardRenderer() {
       icon: CircleDollarSign,
     },
   ];
-  const maxSales = Math.max(...data.salesByDay.map(({ total }) => total), 1);
   const statusMap = new Map(
     data.orderStatus.map(({ status, count }) => [status, count]),
   );
@@ -89,32 +89,17 @@ async function DashboardRenderer() {
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_1fr]">
         <Card className="gap-4 py-4">
-          <CardHeader className="px-4">
-            <CardTitle className="text-base">
-              Paid sales · last 7 days
-            </CardTitle>
+          <CardHeader className="flex flex-row items-start justify-between px-4">
+            <div className="space-y-1">
+              <CardTitle className="text-base">Sales performance</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Paid revenue by day
+              </p>
+            </div>
+            <Badge variant="outline">Last 7 days</Badge>
           </CardHeader>
           <CardContent className="px-4">
-            <div className="flex h-36 items-end gap-3">
-              {data.salesByDay.map(({ label, total }, index) => (
-                <div
-                  key={`${label}-${index}`}
-                  className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-                >
-                  <span className="text-[11px] text-muted-foreground">
-                    {total > 0 ? currency.format(total) : ""}
-                  </span>
-                  <div
-                    className="w-full rounded-t-sm bg-primary/80"
-                    style={{
-                      height: `${Math.max((total / maxSales) * 100, 3)}%`,
-                    }}
-                    title={`${label}: ${currency.format(total)}`}
-                  />
-                  <span className="text-xs text-muted-foreground">{label}</span>
-                </div>
-              ))}
-            </div>
+            <PaidSalesChart data={data.salesByDay} />
           </CardContent>
         </Card>
 

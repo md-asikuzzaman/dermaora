@@ -2,16 +2,25 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, RotateCcw, TriangleAlert } from "lucide-react";
+import {
+  ArrowRight,
+  CircleDollarSign,
+  RotateCcw,
+  TriangleAlert,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
 import SafeImage from "@/components/SafeImage";
 import { AdminOrder } from "@/services/admin.service";
 import {
   reviewAdminOrderCancellation,
+  updateAdminOrderPaymentStatus,
   updateAdminOrderStatus,
 } from "@/services/order.service";
-import { OrderStatusInput } from "@/schema/order.schema";
+import {
+  OrderStatusInput,
+  UpdateOrderPaymentStatusInput,
+} from "@/schema/order.schema";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,9 +35,11 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import {
+  DialogClose,
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -52,6 +63,11 @@ export function OrderActions({ order }: { order: AdminOrder }) {
   const router = useRouter();
   const [isWorking, setIsWorking] = useState(false);
   const nextStatus = nextStatuses[order.status as OrderStatusInput];
+  const canUpdatePaymentStatus = ["UNPAID", "PENDING", "PAID"].includes(
+    order.paymentStatus,
+  );
+  const nextPaymentStatus: UpdateOrderPaymentStatusInput["paymentStatus"] =
+    order.paymentStatus === "PAID" ? "UNPAID" : "PAID";
 
   const advanceStatus = async () => {
     if (!nextStatus) return;
@@ -84,6 +100,25 @@ export function OrderActions({ order }: { order: AdminOrder }) {
         error instanceof Error
           ? error.message
           : "Failed to review cancellation request.",
+      );
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const updatePaymentStatus = async (
+    paymentStatus: UpdateOrderPaymentStatusInput["paymentStatus"],
+  ) => {
+    try {
+      setIsWorking(true);
+      await updateAdminOrderPaymentStatus(order.id, { paymentStatus });
+      toast.success(`Payment marked ${paymentStatus.toLowerCase()}.`);
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to update payment status.",
       );
     } finally {
       setIsWorking(false);
@@ -272,32 +307,90 @@ export function OrderActions({ order }: { order: AdminOrder }) {
         </DialogContent>
       </Dialog>
 
+      {canUpdatePaymentStatus && (
+        <Dialog>
+          <DialogTrigger
+            render={
+              <Button variant="outline" size="sm" disabled={isWorking}>
+                Mark {nextPaymentStatus.toLowerCase()}
+              </Button>
+            }
+          />
+          <DialogContent className="gap-5 sm:max-w-md">
+            <DialogHeader>
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <CircleDollarSign className="size-5" />
+                </div>
+                <div className="space-y-1">
+                  <DialogTitle>
+                    Mark payment {nextPaymentStatus.toLowerCase()}?
+                  </DialogTitle>
+                  <DialogDescription>
+                    {nextPaymentStatus === "PAID"
+                      ? "Confirm that payment was received. This updates the order record only; it does not process a charge."
+                      : "This updates the order record only; it does not issue a refund or reverse a payment."}
+                  </DialogDescription>
+                </div>
+              </div>
+            </DialogHeader>
+            <div className="flex items-center justify-between rounded-lg border bg-muted/30 p-3 text-sm">
+              <span className="text-muted-foreground">
+                Order #{order.orderNumber}
+              </span>
+              <span className="font-medium">
+                {currency.format(order.total)}
+              </span>
+            </div>
+            <DialogFooter>
+              <DialogClose
+                render={
+                  <Button variant="outline" disabled={isWorking}>
+                    Keep current status
+                  </Button>
+                }
+              />
+              <DialogClose
+                render={
+                  <Button
+                    disabled={isWorking}
+                    onClick={() => void updatePaymentStatus(nextPaymentStatus)}
+                  >
+                    Mark {nextPaymentStatus.toLowerCase()}
+                  </Button>
+                }
+              />
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
       {order.cancellationStatus !== "REQUESTED" &&
         nextStatus &&
         (nextStatus === "RETURNED" ? (
-          <AlertDialog>
-            <AlertDialogTrigger
+          <Dialog>
+            <DialogTrigger
               render={
                 <Button size="sm" disabled={isWorking}>
                   Mark returned
                 </Button>
               }
             />
-            <AlertDialogContent className="gap-5 sm:max-w-md">
-              <AlertDialogHeader>
+            <DialogContent className="gap-5 sm:max-w-md">
+              <DialogHeader>
                 <div className="flex items-start gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <RotateCcw className="size-5" />
                   </div>
                   <div className="space-y-1">
-                    <AlertDialogTitle>Confirm returned status</AlertDialogTitle>
-                    <AlertDialogDescription>
+                    <DialogTitle>Confirm returned status</DialogTitle>
+                    <DialogDescription>
                       This records the order as returned. It does not change
                       payment or inventory.
-                    </AlertDialogDescription>
+                    </DialogDescription>
                   </div>
                 </div>
-              </AlertDialogHeader>
+              </DialogHeader>
               <div className="rounded-lg border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">Order</p>
                 <p className="mt-1 font-medium">#{order.orderNumber}</p>
@@ -307,22 +400,27 @@ export function OrderActions({ order }: { order: AdminOrder }) {
                   <Badge variant="destructive">RETURNED</Badge>
                 </div>
               </div>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={isWorking}>
-                  Cancel
-                </AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={isWorking}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    void advanceStatus();
-                  }}
-                >
-                  Confirm return
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+              <DialogFooter>
+                <DialogClose
+                  render={
+                    <Button variant="outline" disabled={isWorking}>
+                      Cancel
+                    </Button>
+                  }
+                />
+                <DialogClose
+                  render={
+                    <Button
+                      disabled={isWorking}
+                      onClick={() => void advanceStatus()}
+                    >
+                      Confirm return
+                    </Button>
+                  }
+                />
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         ) : (
           <Button
             size="sm"

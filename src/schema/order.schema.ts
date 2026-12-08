@@ -103,3 +103,11 @@ export const updateOrderStatusSchema = z.object({
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
 
 export type OrderStatusInput = z.infer<typeof orderStatusSchema>;
+
+export const updateOrderPaymentStatusSchema = z.object({
+  paymentStatus: z.enum(["UNPAID", "PAID"]),
+});
+
+export type UpdateOrderPaymentStatusInput = z.infer<
+  typeof updateOrderPaymentStatusSchema
+>;

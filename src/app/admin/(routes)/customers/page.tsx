@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -14,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getAdminCustomers } from "@/services/admin.service";
+
+import { CustomerFilters } from "./_components/customer-filters";
 
 type CustomersPageProps = {
   searchParams: Promise<{ page?: string; q?: string }>;
@@ -71,19 +71,7 @@ async function CustomersRenderer({ searchParams }: CustomersPageProps) {
         </p>
       </div>
 
-      <form className="flex max-w-lg gap-2" action="/admin/customers">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="q"
-            defaultValue={query}
-            placeholder="Search name or email"
-            className="pl-9"
-            aria-label="Search customers by name or email"
-          />
-        </div>
-        <Button type="submit">Search</Button>
-      </form>
+      <CustomerFilters query={query} />
 
       <div className="overflow-x-auto rounded-md border">
         <Table>

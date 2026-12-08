@@ -1,4 +1,8 @@
-import type { CreateOrderInput } from "@/schema/order.schema";
+import type {
+  CreateOrderInput,
+  ReviewCancellationInput,
+  UpdateOrderStatusInput,
+} from "@/schema/order.schema";
 import { OrderDetails } from "@/types/order.types";
 import type { Order } from "@prisma/client";
 import { getBaseUrl, handleResponse } from "./api-utils";
@@ -52,4 +56,38 @@ export async function getOrderById(orderId: string): Promise<OrderDetails> {
   });
 
   return handleResponse<OrderDetails>(response);
+}
+
+export async function updateAdminOrderStatus(
+  orderId: string,
+  payload: UpdateOrderStatusInput,
+): Promise<unknown> {
+  const response = await fetch(
+    `${getBaseUrl()}/api/orders/${encodeURIComponent(orderId)}/status`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return handleResponse<unknown>(response);
+}
+
+export async function reviewAdminOrderCancellation(
+  orderId: string,
+  payload: ReviewCancellationInput,
+): Promise<unknown> {
+  const response = await fetch(
+    `${getBaseUrl()}/api/orders/${encodeURIComponent(orderId)}/cancellation`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    },
+  );
+
+  return handleResponse<unknown>(response);
 }

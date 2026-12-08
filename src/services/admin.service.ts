@@ -77,6 +77,48 @@ export type AdminReview = {
   product: { name: string };
 };
 
+export type AdminOrder = {
+  id: string;
+  orderNumber: string;
+  shippingAddress: {
+    fullName: string;
+    phone: string;
+    email?: string | null;
+    address: string;
+    city: string;
+    district: string;
+    postalCode?: string | null;
+    note?: string | null;
+  };
+  items: {
+    productId: string;
+    name: string;
+    slug: string;
+    sku: string;
+    thumbnail: string | null;
+    price: number;
+    salePrice: number | null;
+    quantity: number;
+    subtotal: number;
+  }[];
+  subtotal: number;
+  deliveryFee: number;
+  discount: number;
+  total: number;
+  currency: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  paidAt: string | null;
+  status: string;
+  cancellationStatus: string;
+  cancellationReason: string | null;
+  cancellationRequestedAt: string | null;
+  cancellationReviewedAt: string | null;
+  adminNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export class AdminApiError extends Error {
   constructor(
     message: string,
@@ -129,4 +171,10 @@ export async function getAdminReviews(
   params: URLSearchParams,
 ): Promise<AdminApiResponse<AdminReview[]>> {
   return getAdminData<AdminReview[]>(`/api/admin/reviews?${params}`);
+}
+
+export async function getAdminOrders(
+  params: URLSearchParams,
+): Promise<AdminApiResponse<AdminOrder[]>> {
+  return getAdminData<AdminOrder[]>(`/api/admin/orders?${params}`);
 }

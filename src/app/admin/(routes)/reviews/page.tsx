@@ -1,18 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Search } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -24,6 +15,7 @@ import {
 import { getAdminReviews } from "@/services/admin.service";
 
 import { ReviewActions } from "./_components/review-actions";
+import { ReviewFilters } from "./_components/review-filters";
 
 const PAGE_SIZE = 10;
 
@@ -99,45 +91,11 @@ async function ReviewsRenderer({ searchParams }: ReviewsPageProps) {
         </p>
       </div>
 
-      <form
-        action="/admin/reviews"
-        className="grid gap-2 sm:grid-cols-[minmax(15rem,1fr)_9rem_9rem_auto]"
-      >
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            name="q"
-            defaultValue={query}
-            placeholder="Search reviews, customers, products"
-            className="pl-9"
-            aria-label="Search reviews"
-          />
-        </div>
-        <Select name="rating" defaultValue={rating ? String(rating) : "all"}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="All ratings" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All ratings</SelectItem>
-            {[5, 4, 3, 2, 1].map((value) => (
-              <SelectItem key={value} value={String(value)}>
-                {value} stars
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select name="status" defaultValue={status}>
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="All reviews" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All reviews</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="approved">Approved</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button type="submit">Filter</Button>
-      </form>
+      <ReviewFilters
+        query={query}
+        rating={rating ? String(rating) : "all"}
+        status={status}
+      />
 
       <div className="overflow-x-auto rounded-md border">
         <Table>

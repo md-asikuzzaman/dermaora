@@ -18,7 +18,9 @@ export interface ProductFilterValues {
 }
 
 /** Get all products */
-export async function getProducts(params: URLSearchParams): Promise<ApiResponse<Product[]>> {
+export async function getProducts(
+  params: URLSearchParams,
+): Promise<ApiResponse<Product[]>> {
   const query = new URLSearchParams();
 
   // Pagination
@@ -28,6 +30,16 @@ export async function getProducts(params: URLSearchParams): Promise<ApiResponse<
   // Search
   const search = params.get("search");
   if (search) query.set("search", search);
+
+  const isActive = params.get("isActive");
+  if (isActive === "true" || isActive === "false") {
+    query.set("isActive", isActive);
+  }
+
+  const isFeatured = params.get("isFeatured");
+  if (isFeatured === "true" || isFeatured === "false") {
+    query.set("isFeatured", isFeatured);
+  }
 
   // Price range
   const minPrice = params.get("minPrice");

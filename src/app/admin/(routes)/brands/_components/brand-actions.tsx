@@ -11,13 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { VisibilityToggle } from "@/components/admin/visibility-toggle";
 
 import {
   Dialog,
@@ -49,7 +43,6 @@ import {
 } from "@/schema/brand.schema";
 import { GalleryImageField } from "@/components/gallery/gallery-image-field";
 import type { Brand } from "@prisma/client";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 
 type BrandActionsProps = {
@@ -88,11 +81,6 @@ export function BrandActions({ brand }: BrandActionsProps) {
   const slug = useWatch({
     control,
     name: "slug",
-  });
-
-  const isActive = useWatch({
-    control,
-    name: "isActive",
   });
 
   const handleNameChange = (value: string) => {
@@ -174,160 +162,147 @@ export function BrandActions({ brand }: BrandActionsProps) {
           }
         />
 
-        <DialogContent>
-          <form onSubmit={handleSubmit(onSubmit)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Edit Brand</DialogTitle>
+              <DialogTitle>Edit brand</DialogTitle>
               <DialogDescription>
-                Update your brand information.
+                Update the brand details, imagery, and visibility.
               </DialogDescription>
             </DialogHeader>
 
-            <div className="grid gap-4 py-5">
-              {/* Name */}
-              <div className="grid gap-2">
-                <Label htmlFor={`name-${brand.id}`}>Brand Name</Label>
-
-                <Input
-                  id={`name-${brand.id}`}
-                  placeholder="CeraVe"
-                  {...register("name", {
-                    onChange: (event) => handleNameChange(event.target.value),
-                  })}
-                  disabled={isSubmitting}
-                />
-
-                {errors.name && (
-                  <p className="text-sm text-destructive">
-                    {errors.name.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Slug */}
-              <div className="grid gap-2">
-                <Label htmlFor={`slug-${brand.id}`}>Brand Slug</Label>
-
-                <Input
-                  id={`slug-${brand.id}`}
-                  placeholder="cerave"
-                  {...register("slug")}
-                  disabled={isSubmitting}
-                />
-
-                {errors.slug && (
-                  <p className="text-sm text-destructive">
-                    {errors.slug.message}
-                  </p>
-                )}
-
+            <section className="space-y-4 rounded-lg border p-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold">Brand information</h3>
                 <p className="text-xs text-muted-foreground">
-                  Your brand URL: /{slug || "your-brand"}
+                  Brand name, URL, and customer-facing description.
                 </p>
               </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {/* Name */}
+                <div className="grid gap-2">
+                  <Label htmlFor={`name-${brand.id}`}>Brand Name</Label>
 
-              {/* Brand Description */}
-              <div className="grid gap-2">
-                <Label htmlFor={`description-${brand.id}`}>Description</Label>
-
-                <Textarea
-                  id={`description-${brand.id}`}
-                  placeholder="Enter brand description..."
-                  {...register("description")}
-                  disabled={isSubmitting}
-                />
-
-                {errors.description && (
-                  <p className="text-xs text-destructive">
-                    {errors.description.message}
-                  </p>
-                )}
-              </div>
-
-              {/* Brand Thumbnail */}
-              <Controller
-                control={control}
-                name="thumbnail"
-                render={({ field }) => (
-                  <GalleryImageField
-                    label="Brand Thumbnail"
-                    mode="single"
-                    value={field.value || null}
-                    onChange={(value) => field.onChange(value ?? "")}
-                    isEdit
+                  <Input
+                    id={`name-${brand.id}`}
+                    placeholder="CeraVe"
+                    {...register("name", {
+                      onChange: (event) => handleNameChange(event.target.value),
+                    })}
+                    disabled={isSubmitting}
                   />
-                )}
-              />
 
-              {/* Brand Logo */}
-              <Controller
-                control={control}
-                name="logo"
-                render={({ field }) => (
-                  <GalleryImageField
-                    label="Brand Logo"
-                    mode="single"
-                    value={field.value || null}
-                    onChange={(value) => field.onChange(value ?? "")}
-                    isEdit
+                  {errors.name && (
+                    <p className="text-sm text-destructive">
+                      {errors.name.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Slug */}
+                <div className="grid gap-2">
+                  <Label htmlFor={`slug-${brand.id}`}>Brand Slug</Label>
+
+                  <Input
+                    id={`slug-${brand.id}`}
+                    placeholder="cerave"
+                    {...register("slug")}
+                    disabled={isSubmitting}
                   />
-                )}
-              />
 
-              {/* Status */}
-              <div className="grid gap-2">
-                <Label>Status</Label>
+                  {errors.slug && (
+                    <p className="text-sm text-destructive">
+                      {errors.slug.message}
+                    </p>
+                  )}
 
-                <Select
-                  value={isActive ? "ACTIVE" : "INACTIVE"}
-                  onValueChange={(value) =>
-                    setValue("isActive", value === "ACTIVE", {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                  disabled={isSubmitting}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select status" />
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="INACTIVE">Inactive</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                {errors.isActive && (
-                  <p className="text-sm text-destructive">
-                    {errors.isActive.message}
+                  <p className="text-xs text-muted-foreground">
+                    Your brand URL: /{slug || "your-brand"}
                   </p>
-                )}
-              </div>
+                </div>
 
-              {/* Featured Brand */}
-              <div className="flex items-center gap-2">
+                {/* Brand Description */}
+                <div className="grid gap-2 sm:col-span-2">
+                  <Label htmlFor={`description-${brand.id}`}>Description</Label>
+
+                  <Textarea
+                    id={`description-${brand.id}`}
+                    placeholder="Enter brand description..."
+                    {...register("description")}
+                    disabled={isSubmitting}
+                  />
+
+                  {errors.description && (
+                    <p className="text-xs text-destructive">
+                      {errors.description.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-3 rounded-lg border p-4">
+              <h3 className="text-sm font-semibold">Brand images</h3>
+              <div className="grid gap-4">
+                {/* Brand Thumbnail */}
                 <Controller
                   control={control}
-                  name="isFeatured"
+                  name="thumbnail"
                   render={({ field }) => (
-                    <Checkbox
-                      id={`isFeatured-${brand.id}`}
-                      checked={field.value ?? false}
-                      onCheckedChange={(checked) =>
-                        field.onChange(checked === true)
-                      }
-                      disabled={isSubmitting}
+                    <GalleryImageField
+                      label="Brand Thumbnail"
+                      mode="single"
+                      value={field.value || null}
+                      onChange={(value) => field.onChange(value ?? "")}
+                      isEdit
                     />
                   )}
                 />
 
-                <div className="grid gap-1">
-                  <Label htmlFor={`isFeatured-${brand.id}`}>
-                    Featured Brand
-                  </Label>
-                </div>
+                {/* Brand Logo */}
+                <Controller
+                  control={control}
+                  name="logo"
+                  render={({ field }) => (
+                    <GalleryImageField
+                      label="Brand Logo"
+                      mode="single"
+                      value={field.value || null}
+                      onChange={(value) => field.onChange(value ?? "")}
+                      isEdit
+                    />
+                  )}
+                />
               </div>
+            </section>
+
+            <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
+              <Controller
+                control={control}
+                name="isActive"
+                render={({ field }) => (
+                  <VisibilityToggle
+                    id={`brand-active-${brand.id}`}
+                    label="Active"
+                    checked={field.value ?? true}
+                    onCheckedChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name="isFeatured"
+                render={({ field }) => (
+                  <VisibilityToggle
+                    id={`brand-featured-${brand.id}`}
+                    label="Featured"
+                    checked={field.value ?? false}
+                    onCheckedChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
             </div>
 
             <DialogFooter>

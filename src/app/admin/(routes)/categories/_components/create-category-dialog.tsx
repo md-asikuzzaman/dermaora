@@ -35,7 +35,7 @@ import { createCategory, getCategories } from "@/services/category.service";
 import { createCategorySchema } from "@/schema/category.schema";
 import type { Category } from "@prisma/client";
 import { GalleryImageField } from "@/components/gallery/gallery-image-field";
-import { Checkbox } from "@/components/ui/checkbox";
+import { VisibilityToggle } from "@/components/admin/visibility-toggle";
 import z from "zod";
 
 type FormValues = z.input<typeof createCategorySchema>;
@@ -108,7 +108,7 @@ export function CreateCategoryDialog() {
       onOpenChange={(value) => {
         setOpen(value);
 
-        if (!value) reset();
+        if (!value && !isSubmitting) reset();
       }}
     >
       <DialogTrigger
@@ -120,161 +120,179 @@ export function CreateCategoryDialog() {
         }
       />
 
-      <DialogContent>
-        <form onSubmit={handleSubmit(onSubmit)}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Create Category</DialogTitle>
+            <DialogTitle>Create category</DialogTitle>
             <DialogDescription>
-              Create a new category for your products.
+              Add category details, placement, and visibility.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 py-5">
-            {/* Name */}
-            <div className="grid gap-2">
-              <Label htmlFor="name">Category Name</Label>
-
-              <Input
-                id="name"
-                placeholder="Skincare"
-                {...register("name", {
-                  onChange: (event) => {
-                    const value = event.target.value;
-
-                    setValue(
-                      "slug",
-                      value
-                        .toLowerCase()
-                        .trim()
-                        .replace(/[^a-z0-9]+/g, "-")
-                        .replace(/^-|-$/g, ""),
-                    );
-                  },
-                })}
-                disabled={isSubmitting}
-              />
-
-              {errors.name && (
-                <p className="text-xs text-destructive">
-                  {errors.name.message}
-                </p>
-              )}
-            </div>
-
-            {/* Slug */}
-            <div className="grid gap-2">
-              <Label htmlFor="slug">Category Slug</Label>
-
-              <Input
-                id="slug"
-                placeholder="skincare"
-                {...register("slug")}
-                disabled={isSubmitting}
-              />
-
+          <section className="space-y-4 rounded-lg border p-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold">Category information</h3>
               <p className="text-xs text-muted-foreground">
-                Category URL: /{slug || "your-category"}
+                Category name, URL, and customer-facing description.
               </p>
-
-              {errors.slug && (
-                <p className="text-xs text-destructive">
-                  {errors.slug.message}
-                </p>
-              )}
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* Name */}
+              <div className="grid gap-2">
+                <Label htmlFor="category-name">Category name</Label>
 
-            {/* Description */}
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
+                <Input
+                  id="category-name"
+                  placeholder="Skincare"
+                  {...register("name", {
+                    onChange: (event) => {
+                      const value = event.target.value;
 
-              <Textarea
-                id="description"
-                placeholder="Enter category description..."
-                {...register("description")}
-                disabled={isSubmitting}
-              />
-
-              {errors.description && (
-                <p className="text-xs text-destructive">
-                  {errors.description.message}
-                </p>
-              )}
-            </div>
-
-            {/* Image */}
-            <Controller
-              control={control}
-              name="image"
-              render={({ field }) => (
-                <GalleryImageField
-                  label="Category Image"
-                  mode="single"
-                  value={field.value || null}
-                  onChange={(value) => field.onChange(value ?? "")}
+                      setValue(
+                        "slug",
+                        value
+                          .toLowerCase()
+                          .trim()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-|-$/g, ""),
+                      );
+                    },
+                  })}
+                  disabled={isSubmitting}
                 />
-              )}
-            />
 
-            {/* Parent Category */}
-            <div className="grid gap-2">
-              <Label>Parent Category</Label>
-              <Select
-                value={parentId ?? "none"}
-                onValueChange={(value) =>
-                  setValue("parentId", value === "none" ? null : value, {
-                    shouldValidate: true,
-                  })
-                }
-                disabled={isSubmitting}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select parent category">
-                    {parentId
-                      ? categories.find((category) => category.id === parentId)
-                          ?.name
-                      : "No parent category"}
-                  </SelectValue>
-                </SelectTrigger>
+                {errors.name && (
+                  <p className="text-xs text-destructive">
+                    {errors.name.message}
+                  </p>
+                )}
+              </div>
 
-                <SelectContent>
-                  <SelectItem value="none">No parent category</SelectItem>
+              {/* Slug */}
+              <div className="grid gap-2">
+                <Label htmlFor="category-slug">Category slug</Label>
 
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <Input
+                  id="category-slug"
+                  placeholder="skincare"
+                  {...register("slug")}
+                  disabled={isSubmitting}
+                />
 
-              {errors.parentId && (
-                <p className="text-xs text-destructive">
-                  {errors.parentId.message}
+                <p className="text-xs text-muted-foreground">
+                  Category URL: /{slug || "your-category"}
                 </p>
-              )}
-            </div>
 
-            {/* Featured Category */}
-            <div className="flex items-center gap-2">
+                {errors.slug && (
+                  <p className="text-xs text-destructive">
+                    {errors.slug.message}
+                  </p>
+                )}
+              </div>
+
+              {/* Description */}
+              <div className="grid gap-2 sm:col-span-2">
+                <Label htmlFor="category-description">Description</Label>
+
+                <Textarea
+                  id="category-description"
+                  placeholder="Enter category description..."
+                  {...register("description")}
+                  disabled={isSubmitting}
+                />
+
+                {errors.description && (
+                  <p className="text-xs text-destructive">
+                    {errors.description.message}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-3 rounded-lg border p-4">
+            <h3 className="text-sm font-semibold">Category placement</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
               <Controller
                 control={control}
-                name="isFeatured"
+                name="image"
                 render={({ field }) => (
-                  <Checkbox
-                    id="isFeatured"
-                    checked={field.value ?? false}
-                    onCheckedChange={(checked) => {
-                      field.onChange(checked === true);
-                    }}
-                    disabled={isSubmitting}
+                  <GalleryImageField
+                    label="Category image"
+                    mode="single"
+                    value={field.value || null}
+                    onChange={(value) => field.onChange(value ?? "")}
                   />
                 )}
               />
+              <div className="grid content-start gap-2">
+                <Label>Parent category</Label>
+                <Select
+                  value={parentId ?? "none"}
+                  onValueChange={(value) =>
+                    setValue("parentId", value === "none" ? null : value, {
+                      shouldValidate: true,
+                    })
+                  }
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select parent category">
+                      {parentId
+                        ? categories.find(
+                            (category) => category.id === parentId,
+                          )?.name
+                        : "No parent category"}
+                    </SelectValue>
+                  </SelectTrigger>
 
-              <div className="grid gap-1">
-                <Label htmlFor="isFeatured">Featured Category</Label>
+                  <SelectContent>
+                    <SelectItem value="none">No parent category</SelectItem>
+
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        {category.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                {errors.parentId && (
+                  <p className="text-xs text-destructive">
+                    {errors.parentId.message}
+                  </p>
+                )}
               </div>
             </div>
+          </section>
+
+          <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
+            <Controller
+              control={control}
+              name="isActive"
+              render={({ field }) => (
+                <VisibilityToggle
+                  id="category-active"
+                  label="Active"
+                  checked={field.value ?? true}
+                  onCheckedChange={field.onChange}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
+            <Controller
+              control={control}
+              name="isFeatured"
+              render={({ field }) => (
+                <VisibilityToggle
+                  id="category-featured"
+                  label="Featured"
+                  checked={field.value ?? false}
+                  onCheckedChange={field.onChange}
+                  disabled={isSubmitting}
+                />
+              )}
+            />
           </div>
 
           <DialogFooter>

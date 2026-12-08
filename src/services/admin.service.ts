@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import type { Brand, Category } from "@prisma/client";
 
 import { getBaseUrl } from "@/services/api-utils";
 
@@ -119,6 +120,10 @@ export type AdminOrder = {
   updatedAt: string;
 };
 
+export type AdminCategory = Category & {
+  parent: Pick<Category, "id" | "name" | "slug"> | null;
+};
+
 export class AdminApiError extends Error {
   constructor(
     message: string,
@@ -177,4 +182,16 @@ export async function getAdminOrders(
   params: URLSearchParams,
 ): Promise<AdminApiResponse<AdminOrder[]>> {
   return getAdminData<AdminOrder[]>(`/api/admin/orders?${params}`);
+}
+
+export async function getAdminBrands(
+  params: URLSearchParams,
+): Promise<AdminApiResponse<Brand[]>> {
+  return getAdminData<Brand[]>(`/api/admin/brands?${params}`);
+}
+
+export async function getAdminCategories(
+  params: URLSearchParams,
+): Promise<AdminApiResponse<AdminCategory[]>> {
+  return getAdminData<AdminCategory[]>(`/api/admin/categories?${params}`);
 }

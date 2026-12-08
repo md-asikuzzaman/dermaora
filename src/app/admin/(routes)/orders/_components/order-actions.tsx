@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, RotateCcw, TriangleAlert } from "lucide-react";
 import toast from "react-hot-toast";
 
+import SafeImage from "@/components/SafeImage";
 import { AdminOrder } from "@/services/admin.service";
 import {
   reviewAdminOrderCancellation,
@@ -117,13 +118,22 @@ export function OrderActions({ order }: { order: AdminOrder }) {
                     key={`${item.productId}-${item.sku}`}
                     className="flex items-center justify-between gap-3 p-3"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{item.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        SKU: {item.sku} ·{" "}
-                        {currency.format(item.salePrice ?? item.price)} ×{" "}
-                        {item.quantity}
-                      </p>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <SafeImage
+                        src={item.thumbnail ?? ""}
+                        alt={item.name}
+                        width={48}
+                        height={48}
+                        className="size-12 shrink-0 rounded-md border bg-muted object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{item.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          SKU: {item.sku} ·{" "}
+                          {currency.format(item.salePrice ?? item.price)} ×{" "}
+                          {item.quantity}
+                        </p>
+                      </div>
                     </div>
                     <span className="shrink-0 font-medium">
                       {currency.format(item.subtotal)}

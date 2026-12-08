@@ -1,5 +1,5 @@
 import { ProductReviewsResponse } from "@/types/product-reviews.prisma";
-import { getBaseUrl } from "./api-utils";
+import { getBaseUrl, handleResponse } from "./api-utils";
 
 /** Get product reviews by slug */
 export async function getReviewsBySlug(
@@ -26,4 +26,32 @@ export async function getReviewsBySlug(
   }
 
   return result;
+}
+
+export async function updateAdminReview(
+  reviewId: string,
+  isApproved: boolean,
+): Promise<{ id: string; isApproved: boolean }> {
+  const response = await fetch(
+    `${getBaseUrl()}/api/admin/reviews/${encodeURIComponent(reviewId)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ isApproved }),
+    },
+  );
+
+  return handleResponse<{ id: string; isApproved: boolean }>(response);
+}
+
+export async function deleteAdminReview(
+  reviewId: string,
+): Promise<{ id: string }> {
+  const response = await fetch(
+    `${getBaseUrl()}/api/admin/reviews/${encodeURIComponent(reviewId)}`,
+    { method: "DELETE", credentials: "include" },
+  );
+
+  return handleResponse<{ id: string }>(response);
 }

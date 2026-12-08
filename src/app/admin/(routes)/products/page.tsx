@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -10,6 +11,7 @@ import {
 } from "@/components/ui/table";
 
 import SafeImage from "@/components/SafeImage";
+import { AutoFilterBar } from "@/components/admin/auto-filter-bar";
 import { getBrands } from "@/services/brand.service";
 import { getCategories } from "@/services/category.service";
 import { getProducts } from "@/services/product.service";
@@ -21,6 +23,11 @@ import { ProductActions } from "./_components/product-actions";
 type ProductsProps = {
   searchParams: Promise<{
     page?: string;
+    search?: string;
+    isActive?: string;
+    isFeatured?: string;
+    brand?: string;
+    category?: string;
   }>;
 };
 
@@ -35,37 +42,38 @@ export default function ProductsPage({ searchParams }: ProductsProps) {
 }
 
 async function ProductRenderer({ searchParams }: ProductsProps) {
+  await connection();
   const params = await searchParams;
 
-  // Validate page number
   const parsedPage = Number(params.page);
-
   const page = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  // Create API query parameters
   const queryParams = new URLSearchParams({
     page: String(page),
     limit: String(PAGE_SIZE),
   });
+  if (params.search?.trim()) queryParams.set("search", params.search.trim());
+  if (params.isActive === "true" || params.isActive === "false") {
+    queryParams.set("isActive", params.isActive);
+  }
+  if (params.isFeatured === "true" || params.isFeatured === "false") {
+    queryParams.set("isFeatured", params.isFeatured);
+  }
+  if (params.brand) queryParams.set("brand", params.brand);
+  if (params.category) queryParams.set("category", params.category);
 
-  // Fetch products, brands and categories
   const [result, brands, categories] = await Promise.all([
     getProducts(queryParams),
     getBrands(),
     getCategories(),
   ]);
 
-  // Extract products and metadata
   const { data: products, meta } = result;
-
   const { total, page: currentPage, limit, totalPages } = meta;
 
-  // Create lookup maps
   const brandMap = new Map(brands.map(({ id, name }) => [id, name]));
-
   const categoryMap = new Map(categories.map(({ id, name }) => [id, name]));
 
-  // Dialog options
   const brandOptions = brands.map(({ id, name }) => ({
     id,
     name,
@@ -76,7 +84,6 @@ async function ProductRenderer({ searchParams }: ProductsProps) {
     name,
   }));
 
-  // Pagination information
   const startItem = total === 0 ? 0 : (currentPage - 1) * limit + 1;
   const endItem = Math.min(currentPage * limit, total);
 
@@ -97,6 +104,55 @@ async function ProductRenderer({ searchParams }: ProductsProps) {
           categories={categoryOptions}
         />
       </div>
+
+      <AutoFilterBar
+        path="/admin/products"
+        search={params.search ?? ""}
+        searchPlaceholder="Search products..."
+        filters={[
+          {
+            name: "isActive",
+            label: "Status",
+            value: params.isActive ?? "all",
+            options: [
+              { value: "all", label: "All statuses" },
+              { value: "true", label: "Active" },
+              { value: "false", label: "Inactive" },
+            ],
+          },
+          {
+            name: "isFeatured",
+            label: "Featured",
+            value: params.isFeatured ?? "all",
+            options: [
+              { value: "all", label: "All products" },
+              { value: "true", label: "Featured" },
+              { value: "false", label: "Not featured" },
+            ],
+          },
+          {
+            name: "brand",
+            label: "Brand",
+            value: params.brand ?? "all",
+            options: [
+              { value: "all", label: "All brands" },
+              ...brands.map(({ slug, name }) => ({ value: slug, label: name })),
+            ],
+          },
+          {
+            name: "category",
+            label: "Category",
+            value: params.category ?? "all",
+            options: [
+              { value: "all", label: "All categories" },
+              ...categories.map(({ slug, name }) => ({
+                value: slug,
+                label: name,
+              })),
+            ],
+          },
+        ]}
+      />
 
       {/* Products Table */}
       <div className="rounded-md border">

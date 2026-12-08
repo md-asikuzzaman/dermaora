@@ -1,5 +1,6 @@
 import { isValidObjectId } from "@/lib/isObjectId";
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { reviewCancellationSchema } from "@/schema/order.schema";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -11,10 +12,8 @@ interface RouteContext {
 
 export async function PATCH(request: NextRequest, { params }: RouteContext) {
   try {
-    // Admin authorization
-    // const unauthorized = await requireAdmin();
-
-    // if (unauthorized) return unauthorized;
+    const authError = await requireAdmin();
+    if (authError) return authError;
 
     const { id } = await params;
 

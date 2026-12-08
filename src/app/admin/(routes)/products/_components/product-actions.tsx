@@ -9,7 +9,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { VisibilityToggle } from "@/components/admin/visibility-toggle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +26,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -199,270 +200,288 @@ export function ProductActions({
           }
         />
 
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit Product</DialogTitle>
             <DialogDescription>Update product information.</DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit(handleEdit)} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="edit-name">Product Name</Label>
-                <Input
-                  id="edit-name"
-                  placeholder="Enter product name"
-                  {...register("name", {
-                    onChange: (event) => handleNameChange(event.target.value),
-                  })}
-                />
-                {errors.name && (
-                  <p className="text-sm text-destructive">
-                    {errors.name.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-slug">Slug</Label>
-                <Input
-                  id="edit-slug"
-                  placeholder="product-slug"
-                  {...register("slug")}
-                />
-                {errors.slug && (
-                  <p className="text-sm text-destructive">
-                    {errors.slug.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-sku">SKU</Label>
-                <Input
-                  id="edit-sku"
-                  placeholder="Enter product SKU"
-                  {...register("sku")}
-                />
-                {errors.sku && (
-                  <p className="text-sm text-destructive">
-                    {errors.sku.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-price">Price</Label>
-                <Input
-                  id="edit-price"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  {...register("price", { valueAsNumber: true })}
-                />
-                {errors.price && (
-                  <p className="text-sm text-destructive">
-                    {errors.price.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-salePrice">Sale Price</Label>
-                <Input
-                  id="edit-salePrice"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  {...register("salePrice", {
-                    setValueAs: (value) =>
-                      value === "" ? null : Number(value),
-                  })}
-                />
-                {errors.salePrice && (
-                  <p className="text-sm text-destructive">
-                    {errors.salePrice.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="edit-stock">Stock</Label>
-                <Input
-                  id="edit-stock"
-                  type="number"
-                  min="0"
-                  {...register("stock", { valueAsNumber: true })}
-                />
-                {errors.stock && (
-                  <p className="text-sm text-destructive">
-                    {errors.stock.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label>Brand</Label>
-                <Select
-                  value={brandId ?? ""}
-                  onValueChange={(value) =>
-                    setValue("brandId", value ?? "", {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select brand">
-                      {brands.find((brand) => brand.id === brandId)?.name}
-                    </SelectValue>
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {brands.map((brand) => (
-                      <SelectItem key={brand.id} value={brand.id}>
-                        {brand.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.brandId && (
-                  <p className="text-sm text-destructive">
-                    {errors.brandId.message}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label>Category</Label>
-                <Select
-                  value={categoryId ?? ""}
-                  onValueChange={(value) =>
-                    setValue("categoryId", value ?? "", {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    })
-                  }
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select category">
-                      {
-                        categories.find(
-                          (category) => category.id === categoryId,
-                        )?.name
-                      }
-                    </SelectValue>
-                  </SelectTrigger>
-
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.categoryId && (
-                  <p className="text-sm text-destructive">
-                    {errors.categoryId.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="edit-shortDescription">Short Description</Label>
-              <Textarea
-                id="edit-shortDescription"
-                placeholder="Enter short description"
-                {...register("shortDescription")}
-              />
-              {errors.shortDescription && (
-                <p className="text-sm text-destructive">
-                  {errors.shortDescription.message}
+          <form onSubmit={handleSubmit(handleEdit)} className="space-y-5">
+            <section className="space-y-4 rounded-lg border p-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold">Product information</h3>
+                <p className="text-xs text-muted-foreground">
+                  Product details, pricing, stock, and catalog placement.
                 </p>
-              )}
-            </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-name">Product Name</Label>
+                  <Input
+                    id="edit-name"
+                    placeholder="Enter product name"
+                    {...register("name", {
+                      onChange: (event) => handleNameChange(event.target.value),
+                    })}
+                  />
+                  {errors.name && (
+                    <p className="text-sm text-destructive">
+                      {errors.name.message}
+                    </p>
+                  )}
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="edit-description">Description</Label>
-              <Textarea
-                id="edit-description"
-                placeholder="Enter product description"
-                rows={4}
-                {...register("description")}
+                <div className="space-y-2">
+                  <Label htmlFor="edit-slug">Slug</Label>
+                  <Input
+                    id="edit-slug"
+                    placeholder="product-slug"
+                    {...register("slug")}
+                  />
+                  {errors.slug && (
+                    <p className="text-sm text-destructive">
+                      {errors.slug.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-sku">SKU</Label>
+                  <Input
+                    id="edit-sku"
+                    placeholder="Enter product SKU"
+                    {...register("sku")}
+                  />
+                  {errors.sku && (
+                    <p className="text-sm text-destructive">
+                      {errors.sku.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-price">Price</Label>
+                  <Input
+                    id="edit-price"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    {...register("price", { valueAsNumber: true })}
+                  />
+                  {errors.price && (
+                    <p className="text-sm text-destructive">
+                      {errors.price.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-salePrice">Sale Price</Label>
+                  <Input
+                    id="edit-salePrice"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    {...register("salePrice", {
+                      setValueAs: (value) =>
+                        value === "" ? null : Number(value),
+                    })}
+                  />
+                  {errors.salePrice && (
+                    <p className="text-sm text-destructive">
+                      {errors.salePrice.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="edit-stock">Stock</Label>
+                  <Input
+                    id="edit-stock"
+                    type="number"
+                    min="0"
+                    {...register("stock", { valueAsNumber: true })}
+                  />
+                  {errors.stock && (
+                    <p className="text-sm text-destructive">
+                      {errors.stock.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Brand</Label>
+                  <Select
+                    value={brandId ?? ""}
+                    onValueChange={(value) =>
+                      setValue("brandId", value ?? "", {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select brand">
+                        {brands.find((brand) => brand.id === brandId)?.name}
+                      </SelectValue>
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {brands.map((brand) => (
+                        <SelectItem key={brand.id} value={brand.id}>
+                          {brand.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.brandId && (
+                    <p className="text-sm text-destructive">
+                      {errors.brandId.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Category</Label>
+                  <Select
+                    value={categoryId ?? ""}
+                    onValueChange={(value) =>
+                      setValue("categoryId", value ?? "", {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select category">
+                        {
+                          categories.find(
+                            (category) => category.id === categoryId,
+                          )?.name
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.categoryId && (
+                    <p className="text-sm text-destructive">
+                      {errors.categoryId.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-3 rounded-lg border p-4">
+              <h3 className="text-sm font-semibold">Descriptions</h3>
+              <div className="grid gap-3">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-shortDescription">
+                    Short description
+                  </Label>
+                  <Textarea
+                    id="edit-shortDescription"
+                    placeholder="A brief product summary"
+                    rows={3}
+                    {...register("shortDescription")}
+                  />
+                  {errors.shortDescription && (
+                    <p className="text-sm text-destructive">
+                      {errors.shortDescription.message}
+                    </p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-description">Description</Label>
+                  <Textarea
+                    id="edit-description"
+                    placeholder="Enter product description"
+                    rows={3}
+                    {...register("description")}
+                  />
+                  {errors.description && (
+                    <p className="text-sm text-destructive">
+                      {errors.description.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-3 rounded-lg border p-4">
+              <h3 className="text-sm font-semibold">Product images</h3>
+              <div className="grid gap-4">
+                <Controller
+                  control={control}
+                  name="thumbnail"
+                  render={({ field }) => (
+                    <GalleryImageField
+                      label="Product thumbnail"
+                      mode="single"
+                      value={field.value || null}
+                      onChange={(value) => field.onChange(value ?? "")}
+                      isEdit
+                    />
+                  )}
+                />
+
+                <Controller
+                  control={control}
+                  name="images"
+                  render={({ field }) => (
+                    <GalleryImageField
+                      label="Product images"
+                      mode="multiple"
+                      value={field.value ?? []}
+                      onChange={field.onChange}
+                      maxSelection={5}
+                      isEdit
+                    />
+                  )}
+                />
+              </div>
+            </section>
+
+            <div className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2">
+              <VisibilityToggle
+                id={`product-active-${product.id}`}
+                label="Active"
+                checked={isActive ?? false}
+                onCheckedChange={(checked) =>
+                  setValue("isActive", checked, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+                disabled={isSubmitting}
               />
-              {errors.description && (
-                <p className="text-sm text-destructive">
-                  {errors.description.message}
-                </p>
-              )}
+              <VisibilityToggle
+                id={`product-featured-${product.id}`}
+                label="Featured"
+                checked={isFeatured ?? false}
+                onCheckedChange={(checked) =>
+                  setValue("isFeatured", checked, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+                disabled={isSubmitting}
+              />
             </div>
 
-            {/* Thumbnail */}
-            <Controller
-              control={control}
-              name="thumbnail"
-              render={({ field }) => (
-                <GalleryImageField
-                  label="Product Thumbnail"
-                  mode="single"
-                  value={field.value || null}
-                  onChange={(value) => field.onChange(value ?? "")}
-                  isEdit
-                />
-              )}
-            />
-
-            {/* Product Images */}
-            <Controller
-              control={control}
-              name="images"
-              render={({ field }) => (
-                <GalleryImageField
-                  label="Product Images"
-                  mode="multiple"
-                  value={field.value ?? []}
-                  onChange={field.onChange}
-                  maxSelection={5}
-                  isEdit
-                />
-              )}
-            />
-
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="edit-isFeatured"
-                  checked={!!isFeatured}
-                  onCheckedChange={(checked) =>
-                    setValue("isFeatured", checked === true, {
-                      shouldDirty: true,
-                    })
-                  }
-                />
-                <Label htmlFor="edit-isFeatured">Featured Product</Label>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="edit-isActive"
-                  checked={!!isActive}
-                  onCheckedChange={(checked) =>
-                    setValue("isActive", checked === true, {
-                      shouldDirty: true,
-                    })
-                  }
-                />
-                <Label htmlFor="edit-isActive">Active</Label>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2">
+            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setEditOpen(false)}
+                disabled={isSubmitting}
               >
                 Cancel
               </Button>
@@ -470,7 +489,7 @@ export function ProductActions({
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Updating..." : "Update Product"}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>

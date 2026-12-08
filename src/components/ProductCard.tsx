@@ -21,7 +21,7 @@ export default function ProductCard(product: Product) {
       {/* Image Container */}
       <Link
         href={`/products/${slug}`}
-        className="relative block aspect-square overflow-hidden bg-muted/50"
+        className="relative block aspect-square overflow-hidden bg-white"
       >
         <SafeImage
           src={thumbnail || PLACEHOLDER_IMAGE}
@@ -54,13 +54,15 @@ export default function ProductCard(product: Product) {
             <span className="truncate font-medium text-foreground/75">
               {brand.name}
             </span>
-            <span aria-hidden="true">•</span>
-            <span className="truncate">{category.name}</span>
+            <span aria-hidden="true" className="hidden md:block">
+              •
+            </span>
+            <span className="truncate hidden md:block">{category.name}</span>
           </div>
 
           {/* Product Title */}
           <Link href={`/products/${slug}`} className="block">
-            <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+            <h3 className="line-clamp-1 text-xs md:text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
               {name}
             </h3>
           </Link>

@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "seed:catalog": "node --env-file=.env scripts/seed-catalog-products.mjs",
     "push": "prisma db push --schema=./prisma/schema",
     "std": "prisma studio --schema=./prisma/schema",
     "gen": "prisma generate --schema=./prisma/schema",

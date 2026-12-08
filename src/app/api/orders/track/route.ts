@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { trackOrderSchema } from "@/schema/order.schema";
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
+  await connection();
+
   try {
     // 1. Get order number
     const searchParams = request.nextUrl.searchParams;

@@ -6,13 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "dev:prod": "dotenv -e .env.production -- next dev",
+    "build:prod": "dotenv -e .env.production -- next build",
     "seed:catalog": "node --env-file=.env scripts/seed-catalog-products.mjs",
-    "push": "prisma db push --schema=./prisma/schema",
-    "std": "prisma studio --schema=./prisma/schema",
-    "gen": "prisma generate --schema=./prisma/schema",
+    "db:push": "prisma db push --schema=./prisma/schema",
+    "db:studio": "prisma studio --schema=./prisma/schema",
+    "db:generate": "prisma generate --schema=./prisma/schema",
     "postinstall": "prisma generate --schema=./prisma/schema",
+    "lint": "eslint",
     "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,md}": [
+      "prettier --write"
+    ]
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -52,6 +59,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.4",
     "husky": "^9.1.7",
@@ -60,11 +68,6 @@
     "prisma": "^6.19.3",
     "tailwindcss": "^4",
     "typescript": "^5"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx,json,css,md}": [
-      "prettier --write"
-    ]
   },
   "packageManager": "pnpm@10.33.2"
 }
